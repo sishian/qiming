@@ -40,6 +40,40 @@ function isCommon(chars) {
   return [...chars].some(c => COMMON_CHARS.has(c));
 }
 
+// 洗牌（Fisher-Yates）
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// 加权随机采样（不放回），并限制同一出处最多出现 maxPerSource 次
+function weightedSample(arr, count, weightFn, maxPerSource) {
+  const pool = arr.slice();
+  const result = [];
+  const sourceCount = {};
+  while (result.length < count && pool.length > 0) {
+    const weights = pool.map(x => {
+      const sc = sourceCount[x.source] || 0;
+      return sc >= maxPerSource ? 0 : weightFn(x);
+    });
+    const total = weights.reduce((a, b) => a + b, 0);
+    if (total <= 0) break;
+    let r = Math.random() * total;
+    let idx = 0;
+    for (let i = 0; i < pool.length; i++) {
+      r -= weights[i];
+      if (r <= 0) { idx = i; break; }
+    }
+    const picked = pool.splice(idx, 1)[0];
+    result.push(picked);
+    sourceCount[picked.source] = (sourceCount[picked.source] || 0) + 1;
+  }
+  return result;
+}
+
 /**
  * 生成姓名
  * @param {object} opt { surname, gender, year, month, day, hour }
@@ -66,8 +100,8 @@ function generateNames(opt) {
   const sStrokes = [...surname].map(ch => SURNAME_STROKES[ch]);
   const surnameOk = sStrokes.every(s => s != null);
 
-  const hit = [];
-  const miss = [];
+  const weakPool = [];
+  const otherPool = [];
   const seen = new Set();
   for (const c of candidates) {
     if (c.chars[0] === surnameLast) continue;
@@ -82,18 +116,25 @@ function generateNames(opt) {
       wuge,
       fills: weak.includes(c.element) ? c.element : null,
       common: isCommon(c.chars),
-      _rank: 0,
     };
-    // 综合得分：五行命中 4 分 + 音韵 + 五格（0-10 折算为 0-2）
-    item._rank = (weak.includes(c.element) ? 4 : 0) + item.toneScore + (wuge ? wuge.score / 5 : 0);
-    if (weak.includes(c.element)) hit.push(item);
-    else miss.push(item);
+    if (weak.includes(c.element)) weakPool.push(item);
+    else otherPool.push(item);
   }
 
-  hit.sort((a, b) => b._rank - a._rank);
-  miss.sort((a, b) => b._rank - a._rank);
+  // 随机化 + 加权采样，避免固定名字反复霸榜
+  shuffle(weakPool);
+  shuffle(otherPool);
 
-  const selected = [...hit, ...miss].slice(0, 8);
+  // 权重：音韵 + 五格（保留质量倾向，但不再确定性取前几名）
+  const weightFn = c => 1 + c.toneScore + (c.wuge ? c.wuge.score / 5 : 0);
+
+  // 弱五行占约一半（4 个），其余从其他五行随机补足；同一出处最多出现 2 次
+  const nWeak = Math.min(4, weakPool.length);
+  const nOther = 8 - nWeak;
+  const selectedWeak = weightedSample(weakPool, nWeak, weightFn, 2);
+  const selectedOther = weightedSample(otherPool, nOther, weightFn, 2);
+
+  const selected = shuffle([...selectedWeak, ...selectedOther]);
 
   return {
     surname,
