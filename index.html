@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>起名小筑 · 典籍起名</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <!-- 输入视图 -->
+    <section id="input-view">
+      <header class="hero">
+        <h1>起名小筑</h1>
+        <p>以典籍为名 · 以五行相生</p>
+      </header>
+
+      <form id="form" class="card">
+        <div class="field">
+          <label for="surname">姓氏</label>
+          <input type="text" id="surname" placeholder="请输入姓氏（如：李）" maxlength="2" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label>性别</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="gender" value="女" checked> 女</label>
+            <label class="radio-item"><input type="radio" name="gender" value="男"> 男</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="birth-date">出生日期</label>
+          <input type="date" id="birth-date" value="2024-06-15">
+        </div>
+
+        <div class="field">
+          <label for="birth-time">出生时间</label>
+          <input type="time" id="birth-time" value="12:00">
+        </div>
+
+        <button type="submit" class="btn-primary">开始起名</button>
+      </form>
+
+      <p class="disclaimer">起名内容源自传统典籍与民俗文化，仅供参考，不构成任何科学或医学建议。</p>
+    </section>
+
+    <!-- 结果视图 -->
+    <section id="result-view" hidden>
+      <div id="result-content"></div>
+      <button id="back-btn" class="btn-secondary">再起一个</button>
+      <p class="disclaimer">起名内容源自传统典籍与民俗文化，仅供参考，不构成任何科学或医学建议。</p>
+    </section>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

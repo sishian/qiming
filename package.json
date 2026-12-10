@@ -1,0 +1,9 @@
+{
+  "name": "qiming-h5",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "起名小筑 H5 网页版（纯静态，无构建）",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}
