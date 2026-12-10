@@ -152,6 +152,7 @@ body {
 .badge-el { background: var(--accent); }
 .badge-fill { background: var(--bad); }
 .badge-common { background: var(--warn); }
+.badge-combo { background: #8a9aa8; }
 
 .name-chars { margin-top: 8px; font-size: 13px; color: var(--muted); }
 .name-meaning { margin-top: 10px; font-size: 15px; color: var(--ink-light); line-height: 1.6; }

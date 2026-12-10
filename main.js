@@ -119,11 +119,12 @@ function renderResult(r) {
           <span class="badge badge-el">${n.element}</span>
           ${n.fills ? '<span class="badge badge-fill">补五行</span>' : ''}
           ${n.common ? '<span class="badge badge-common">常见</span>' : ''}
+          ${n.combined ? '<span class="badge badge-combo">组合</span>' : ''}
         </div>
         <div class="name-chars">名「${n.chars}」 · ${n.py}</div>
         <div class="name-meaning">${n.meaning}</div>
         <div class="name-source">${n.source}</div>
-        <div class="name-text">${n.text}</div>
+        ${n.text ? `<div class="name-text">${n.text}</div>` : ''}
         ${wugeHtml}${commonHtml}
       </div>`;
   }).join('');
